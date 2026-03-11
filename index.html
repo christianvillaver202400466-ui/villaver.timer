@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>60 Second Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        .timer-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 50px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            color: #fff;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            letter-spacing: 2px;
+        }
+
+        .timer-display {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #00d9ff;
+            margin-bottom: 40px;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+        }
+
+        .timer-display.warning {
+            color: #ff6b6b;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .start-btn {
+            background: #00d9ff;
+            color: #1a1a2e;
+        }
+
+        .start-btn:hover {
+            background: #00b8d4;
+        }
+
+        .pause-btn {
+            background: #ffd93d;
+            color: #1a1a2e;
+        }
+
+        .pause-btn:hover {
+            background: #f9c846;
+        }
+
+        .stop-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #ff5252;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- HTML Structure -->
+    <div class="timer-container">
+        <h1>⏱️ Countdown Timer</h1>
+        <div class="timer-display" id="display">60</div>
+        <div class="buttons">
+            <button class="start-btn" id="startBtn" onclick="startTimer()">Start</button>
+            <button class="pause-btn" id="pauseBtn" onclick="pauseTimer()" disabled>Pause</button>
+            <button class="stop-btn" id="stopBtn" onclick="stopTimer()" disabled>Stop</button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        let timeLeft = 60;
+        let timerId = null;
+        let isRunning = false;
+
+        const display = document.getElementById('display');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+
+        function updateDisplay() {
+            display.textContent = timeLeft;
+            
+            // Add warning color when time is low
+            if (timeLeft <= 10) {
+                display.classList.add('warning');
+            } else {
+                display.classList.remove('warning');
+            }
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                stopBtn.disabled = false;
+                
+                timerId = setInterval(() => {
+                    timeLeft--;
+                    updateDisplay();
+                    
+                    if (timeLeft <= 0) {
+                        stopTimer();
+                        alert("⏰ Time's up!");
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            if (isRunning) {
+                clearInterval(timerId);
+                isRunning = false;
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                startBtn.textContent = 'Resume';
+            }
+        }
+
+        function stopTimer() {
+            clearInterval(timerId);
+            isRunning = false;
+            timeLeft = 60;
+            updateDisplay();
+            
+            // Reset UI
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            stopBtn.disabled = true;
+            startBtn.textContent = 'Start';
+            display.classList.remove('warning');
+        }
+    </script>
+</body>
+</html>
